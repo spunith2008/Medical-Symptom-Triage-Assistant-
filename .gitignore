@@ -1,0 +1,24 @@
+# Compiled output and build artifacts
+target/
+*.jar
+*.war
+*.ear
+
+# Maven wrapper jar (optional, keep wrapper properties/scripts)
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE and editor files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+application-local.properties
+.env

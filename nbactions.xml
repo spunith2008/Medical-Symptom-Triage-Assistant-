@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+    <!-- Run Project action (F6 in NetBeans) -->
+    <action>
+        <actionName>run</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>spring-boot:run</goal>
+        </goals>
+        <properties>
+            <mainClass>com.clinic.triage.TriageAssistantApplication</mainClass>
+            <exec.mainClass>com.clinic.triage.TriageAssistantApplication</exec.mainClass>
+            <spring-boot.run.main-class>com.clinic.triage.TriageAssistantApplication</spring-boot.run.main-class>
+        </properties>
+    </action>
+
+    <!-- Debug Project action (Ctrl+F5 in NetBeans) -->
+    <action>
+        <actionName>debug</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>spring-boot:run</goal>
+        </goals>
+        <properties>
+            <mainClass>com.clinic.triage.TriageAssistantApplication</mainClass>
+            <exec.mainClass>com.clinic.triage.TriageAssistantApplication</exec.mainClass>
+            <spring-boot.run.main-class>com.clinic.triage.TriageAssistantApplication</spring-boot.run.main-class>
+            <spring-boot.run.jvmArguments>-Xdebug -Xrunjdwp:transport=dt_socket,server=n,address=${jpda.address}</spring-boot.run.jvmArguments>
+            <jpda.listen>true</jpda.listen>
+        </properties>
+    </action>
+
+    <!-- Run Single Main Class / Run File (Shift+F6 in NetBeans) -->
+    <action>
+        <actionName>run.single.main</actionName>
+        <packagings>
+            <packaging>*</packaging>
+        </packagings>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.1.0:exec</goal>
+        </goals>
+        <properties>
+            <exec.vmArgs></exec.vmArgs>
+            <exec.args>${exec.vmArgs} -classpath %classpath ${packageClassName}</exec.args>
+            <exec.mainClass>${packageClassName}</exec.mainClass>
+            <mainClass>${packageClassName}</mainClass>
+            <exec.executable>java</exec.executable>
+            <exec.classpathScope>${classPathScope}</exec.classpathScope>
+        </properties>
+    </action>
+
+    <!-- Rebuild / Clean and Build action -->
+    <action>
+        <actionName>rebuild</actionName>
+        <packagings>
+            <packaging>*</packaging>
+        </packagings>
+        <goals>
+            <goal>clean</goal>
+            <goal>install</goal>
+        </goals>
+    </action>
+</actions>

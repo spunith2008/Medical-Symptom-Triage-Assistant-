@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HopeCare Clinic - Nurse Triage Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/nurse.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📋</text></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <a href="nurse.html" class="nav-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #059669, #0284c7);">📋</div>
+      <div>
+        <div class="brand-title">HopeCare Health Clinic</div>
+        <div class="brand-subtitle">Clinical Nurse Triage Station • Powered by Google Gemini AI</div>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-secondary btn-sm" title="Switch to Patient Intake Chat">
+        <span>💬</span> Patient Chat
+      </a>
+      <button id="btnRefresh" class="btn btn-primary btn-sm">
+        <span>🔄</span> Refresh
+      </button>
+    </div>
+  </nav>
+
+  <!-- Clinical Safety Disclaimer Banner -->
+  <div class="disclaimer-banner" style="background-color: #ecfdf5; border-color: #a7f3d0; color: #065f46;">
+    <span>🩺</span>
+    <span><strong>Nurse Triage Directive:</strong> Summaries are compiled from patient self-reports. All clinical diagnoses and treatment decisions must be made by qualified medical personnel upon clinical examination.</span>
+  </div>
+
+  <main class="dashboard-container">
+
+    <!-- KPI Aggregated Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon total">📁</div>
+        <div class="stat-details">
+          <span class="stat-label">Total Intakes</span>
+          <span class="stat-number" id="statTotal">--</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon pending">⏳</div>
+        <div class="stat-details">
+          <span class="stat-label">Pending Review</span>
+          <span class="stat-number" id="statPending" style="color: #b45309;">--</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon reviewed">✅</div>
+        <div class="stat-details">
+          <span class="stat-label">Reviewed by Nurse</span>
+          <span class="stat-number" id="statReviewed" style="color: #047857;">--</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon emergency">🚨</div>
+        <div class="stat-details">
+          <span class="stat-label">Emergency Alerts</span>
+          <span class="stat-number" id="statEmergency" style="color: #dc2626;">--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter and Search Toolbar -->
+    <section class="toolbar-card">
+      <div class="toolbar-filters">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search by Patient Name, Session ID, or Symptom...">
+        </div>
+
+        <select id="filterReviewStatus" class="filter-select">
+          <option value="">All Review Statuses</option>
+          <option value="Pending Review">Pending Review</option>
+          <option value="Reviewed">Reviewed</option>
+        </select>
+
+        <select id="filterPriority" class="filter-select">
+          <option value="">All Triage Priorities</option>
+          <option value="EMERGENCY">Emergency (Red Flag)</option>
+          <option value="URGENT">Urgent</option>
+          <option value="STANDARD">Standard</option>
+          <option value="NON_URGENT">Non-Urgent</option>
+        </select>
+      </div>
+
+      <div>
+        <button id="btnResetFilters" class="btn btn-secondary btn-sm">Clear Filters</button>
+      </div>
+    </section>
+
+    <!-- Patient Triage Table -->
+    <section class="table-card">
+      <div class="table-responsive">
+        <table class="nurse-table">
+          <thead>
+            <tr>
+              <th>Session ID / Date</th>
+              <th>Patient</th>
+              <th>Reported Chief Complaint</th>
+              <th>Triage Priority</th>
+              <th>Intake Progress</th>
+              <th>Review Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsTableBody">
+            <tr>
+              <td colspan="7" class="empty-state">
+                <div class="empty-icon">⏳</div>
+                <p>Loading patient triage sessions...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Nurse Full Clinical Review Modal -->
+  <div id="nurseReviewModal" class="modal-backdrop">
+    <div class="modal-card nurse-modal-card">
+      
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>🩺</span>
+          <span id="modalPatientTitle">Patient Triage Dossier: Session</span>
+        </div>
+        <button id="btnCloseNurseModal" class="modal-close">&times;</button>
+      </div>
+
+      <!-- Dossier Tabs -->
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" data-tab="tabSummary">📋 Structured Symptom Summary</button>
+        <button class="modal-tab-btn" data-tab="tabTranscript">💬 Full Conversation Transcript</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Tab 1: Structured Summary -->
+        <div id="tabSummary" class="tab-pane active">
+          <div id="modalSummaryContent">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Nurse Clinical Review Action Form -->
+          <div class="nurse-actions-panel">
+            <h4>
+              <span>✍️</span> Nurse Triage Actions & Provider Notes
+            </h4>
+            
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 200px;">
+                <label style="font-size: 0.75rem; font-weight: 700; color: #166534; display: block; margin-bottom: 4px;">Update Status:</label>
+                <select id="modalReviewStatusSelect" class="filter-select" style="width: 100%;">
+                  <option value="Pending Review">Pending Review</option>
+                  <option value="Reviewed">Reviewed</option>
+                </select>
+              </div>
+              <div style="flex: 1; min-width: 200px;">
+                <label style="font-size: 0.75rem; font-weight: 700; color: #166534; display: block; margin-bottom: 4px;">Nurse Name / ID:</label>
+                <input type="text" id="modalReviewedByInput" class="patient-input-sm" style="width: 100%; height: 36px;" placeholder="e.g. Nurse Miller, RN">
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size: 0.75rem; font-weight: 700; color: #166534; display: block; margin-bottom: 4px;">Clinical Triage Notes (Observations, Vitals, Provider Hand-off):</label>
+              <textarea id="modalNurseNotesTextarea" class="notes-textarea" placeholder="Add clinical notes for attending physician (e.g., patient vitals, visual distress, fast-track routing)..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.25rem;">
+              <button id="btnSaveNurseReview" class="btn btn-primary btn-sm">
+                <span>💾</span> Save Clinical Notes & Status
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Full Transcript -->
+        <div id="tabTranscript" class="tab-pane">
+          <div class="transcript-box" id="modalTranscriptBox">
+            <!-- Transcript rendered dynamically -->
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnPrintDossier" class="btn btn-secondary">
+          <span>🖨️</span> Print Triage Dossier
+        </button>
+        <button id="btnCloseFooter" class="btn btn-secondary">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/nurse.js"></script>
+</body>
+</html>

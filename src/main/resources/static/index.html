@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HopeCare Clinic - Medical Symptom Triage Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">🩺</div>
+      <div>
+        <div class="brand-title">HopeCare Health Clinic</div>
+        <div class="brand-subtitle">Interactive Medical Symptom Triage Assistant</div>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <button id="btnNewChat" class="btn btn-secondary btn-sm" title="Start a fresh triage session">
+        <span>🔄</span> New Chat
+      </button>
+      <a href="nurse.html" class="btn btn-nurse btn-sm" title="Open Staff Triage Portal">
+        <span>📋</span> Nurse Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <!-- Medical Safety & Emergency Notice Banner -->
+  <div class="disclaimer-banner">
+    <span>ℹ️</span>
+    <span><strong>Intake Information Collection Only:</strong> This AI assistant collects symptom details before your appointment. It does NOT diagnose or prescribe treatment.</span>
+  </div>
+
+  <!-- Critical Emergency Alert Bar (Hidden until red flag triggered) -->
+  <div id="emergencyBanner" class="emergency-alert-banner">
+    <span>🚨</span>
+    <span id="emergencyBannerText">EMERGENCY PROTOCOL ACTIVATED: Severe symptoms detected. Please call 911 / emergency services immediately!</span>
+  </div>
+
+  <!-- Main Patient Chat Application Container -->
+  <main class="main-wrapper">
+    <div class="chat-card">
+
+      <!-- Patient Demographics Settings Bar -->
+      <div class="patient-settings-bar">
+        <span>👤 Patient:</span>
+        <input type="text" id="patientNameInput" class="patient-input-sm" placeholder="Patient Name" value="Alex Morgan" style="width: 140px;">
+        <input type="number" id="patientAgeInput" class="patient-input-sm" placeholder="Age" value="29" style="width: 60px;">
+        <select id="patientGenderInput" class="patient-input-sm">
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Non-Binary">Non-Binary</option>
+          <option value="Other">Other</option>
+        </select>
+        <span style="margin-left: auto; font-size: 0.74rem; color: #0284c7; font-weight: 600;">✨ Google Gemini AI • ChatMemory Active</span>
+      </div>
+
+      <!-- Chat Window Header -->
+      <header class="chat-header">
+        <div class="session-info">
+          <span class="session-badge" id="sessionUuidBadge">SES-INITIALIZING...</span>
+          <span class="patient-badge" id="sessionStatusBadge">Intake In Progress</span>
+        </div>
+
+        <div class="question-tracker">
+          <span>Clarifying Questions:</span>
+          <div class="step-indicator" id="stepIndicator">
+            <span class="step-dot" id="dot1" title="Question 1"></span>
+            <span class="step-dot" id="dot2" title="Question 2"></span>
+            <span class="step-dot" id="dot3" title="Question 3"></span>
+          </div>
+          <strong id="questionCounterText">0 / 3</strong>
+        </div>
+      </header>
+
+      <!-- Message History List -->
+      <div class="chat-messages" id="chatMessages">
+        <!-- Messages rendered dynamically by app.js -->
+      </div>
+
+      <!-- Live Typing Indicator -->
+      <div class="typing-row" id="typingIndicator">
+        <div class="avatar ai">🩺</div>
+        <div class="typing-bubble">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-text">Clinical Assistant is analyzing your symptoms...</span>
+        </div>
+      </div>
+
+      <!-- Quick Suggestion Demo Chips -->
+      <div class="quick-chips-wrapper" id="quickChipsWrapper">
+        <span class="quick-chips-label">Quick Prompts:</span>
+        <button class="chip" data-text="I have had excessive hair fall and an itchy scalp with dandruff for the past 2 months.">💇 Hair Fall (Dermatologist)</button>
+        <button class="chip" data-text="I have had a sore throat, dry cough, and mild fever for the past 3 days.">🌡️ Sore Throat & Cough</button>
+        <button class="chip" data-text="I have sharp lower back pain that started yesterday after lifting gym weights.">⚡ Lower Back Pain</button>
+        <button class="chip" data-text="I've had a persistent dull headache and mild nausea since this morning.">🤕 Dull Headache</button>
+        <button class="chip" data-text="I'm feeling severe crushing chest pain radiating to my left arm with cold sweats.">🚨 Chest Pain (Emergency Test)</button>
+      </div>
+
+      <!-- Chat Input Field and Send Button -->
+      <footer class="chat-input-bar">
+        <form id="chatForm" class="input-row">
+          <input 
+            type="text" 
+            id="messageInput" 
+            class="message-input" 
+            placeholder="Type your symptoms here (e.g., headache, fever, pain level)..." 
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="btnSend" class="btn-send">
+            <span>Send</span>
+            <span>➤</span>
+          </button>
+        </form>
+
+        <div class="input-actions-bar">
+          <span>💡 Answer at your own pace. You do not need to answer every question.</span>
+          <button id="btnCompleteEarly" class="btn-finish-intake" style="display: none;">
+            <span>📋</span> Finish Intake & View Summary
+          </button>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Structured Symptom Summary Modal -->
+  <div id="summaryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>🩺</span>
+          <span>Pre-Visit Clinical Symptom Intake Summary</span>
+        </div>
+        <button id="btnCloseModal" class="modal-close">&times;</button>
+      </div>
+
+      <div class="modal-body" id="summaryModalBody">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnPrintSummary" class="btn btn-secondary">
+          <span>🖨️</span> Print / Save
+        </button>
+        <a href="nurse.html" class="btn btn-primary">
+          <span>Go to Nurse Dashboard</span> ➔
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
